@@ -1,0 +1,76 @@
+{% extends "index.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Dashboard</h2>
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card p-3 h-100">
+            <h5>Application status</h5><canvas id="statusChart"></canvas>
+            {% if not status['values'] %}<p class="text-secondary">No applications yet.</p>{% endif %}
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card p-3 h-100">
+            <h5>{{ bar_title }}</h5><canvas id="barChart"></canvas>
+        </div>
+    </div>
+</div>
+<div class="card p-3">
+    <h5>{{ 'Recent applicants' if user.role=='employer' else 'My applications' }}</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Job</th>
+                    <th>{{ 'Candidate' if user.role=='employer' else 'Company' }}</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.title }}</td>
+                    <td>{{ r.who }}</td>
+                    <td><span class="badge text-bg-{{ badges[r.status] }}">{{ r.status }}</span></td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('view', job_id=r.job_id) }}">View</a>
+                        {% if r.status=='Selected' %}<a class="btn btn-sm btn-success"
+                            href="{{ url_for('letter', app_id=r.id) }}">PDF Letter</a>{% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="text-center text-secondary">Nothing to show.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const status = {{ status| tojson }}, bars = {{ bars | tojson }};
+    const colors = { Applied: '#64748b', Shortlisted: '#06b6d4', Selected: '#22c55e', Rejected: '#ef4444' };
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: status.labels,
+            datasets: [{ data: status.values, backgroundColor: status.labels.map(l => colors[l]) }]
+        }
+    });
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: bars.labels,
+            datasets: [{ label: 'Count', data: bars.values, backgroundColor: '#6366f1', borderRadius: 8 }]
+        },
+        options: {
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            animation: { duration: 1500 }
+        }
+    });
+</script>
+{% endblock %}

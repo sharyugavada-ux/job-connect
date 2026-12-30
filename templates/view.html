@@ -1,0 +1,79 @@
+{% extends "index.html" %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+    <h2>{{ job.title }} <span class="badge text-bg-{{ badges[job.status] }} fs-6">{{ job.status }}</span></h2>
+    <h5 class="text-primary">{{ job.company }}</h5>
+    <p class="text-secondary">{{ job.location }} · {{ job.job_type }} · {{ job.category }} · {{ job.salary or 'Not
+        disclosed' }}</p>
+    <p style="white-space:pre-line">{{ job.description }}</p>
+    <p><strong>Skills:</strong> {{ job.skills or '-' }}</p>
+
+    {% if user.role=='employer' %}
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-primary" href="{{ url_for('add', job_id=job.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('toggle', job_id=job.id) }}">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="btn btn-warning">{{ 'Close' if job.status=='Open' else 'Reopen' }} Vacancy</button>
+        </form>
+        <form method="post" action="{{ url_for('delete', job_id=job.id) }}"
+            onsubmit="return confirm('Delete this vacancy and its applications?')">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="btn btn-danger">Delete</button>
+        </form>
+    </div>
+    {% elif mine %}
+    <div class="alert alert-{{ badges[mine.status] }} mb-0">
+        Application status: <strong>{{ mine.status }}</strong>
+        {% if mine.status=='Selected' %}
+        <br>Interview: {{ mine.interview_date }} at {{ mine.interview_time }} ({{ mine.mode }}), {{ mine.venue }}
+        <br><a class="btn btn-success mt-2" href="{{ url_for('letter', app_id=mine.id) }}"><i
+                class="bi bi-file-earmark-pdf"></i> Download Interview Letter</a>
+        {% endif %}
+    </div>
+    {% elif job.status=='Open' %}
+    <form method="post" action="{{ url_for('apply', job_id=job.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <textarea class="form-control mb-2" name="cover" rows="3"
+            placeholder="Why are you suitable for this role?"></textarea>
+        <button class="btn btn-primary">Apply Now</button>
+    </form>
+    {% endif %}
+</div>
+
+{% if user.role=='employer' %}
+<h4>Applicants ({{ applicants|length }})</h4>
+{% for a in applicants %}
+<div class="card p-3 mb-3">
+    <h5>{{ a.name }} <span class="badge text-bg-{{ badges[a.status] }}">{{ a.status }}</span></h5>
+    <p class="mb-1">{{ a.headline }} · {{ a.email }} {{ a.phone }}</p>
+    <p class="small text-secondary">Skills: {{ a.skills }}<br>Education: {{ a.education or '-' }}<br>Experience: {{
+        a.experience or '-' }}<br>Cover note: {{ a.cover or '-' }}</p>
+    <form method="post" action="{{ url_for('update_status', app_id=a.id) }}" class="row g-2">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <div class="col-md-3"><select class="form-select" name="status">
+                {% for s in statuses %}<option {{ 'selected' if a.status==s }}>{{ s }}</option>{% endfor %}
+            </select></div>
+        <div class="col-md-3"><input class="form-control" type="date" name="interview_date"
+                value="{{ a.interview_date or '' }}" min="{{ today }}"></div>
+        <div class="col-md-3"><input class="form-control" type="time" name="interview_time"
+                value="{{ a.interview_time or '' }}"></div>
+        <div class="col-md-3"><select class="form-select" name="mode">
+                {% for m in ['In person','Online','Phone'] %}<option {{ 'selected' if a.mode==m }}>{{ m }}</option>{%
+                endfor %}
+            </select></div>
+        <div class="col-md-5"><input class="form-control" name="venue" value="{{ a.venue or '' }}"
+                placeholder="Venue or meeting link"></div>
+        <div class="col-md-5"><input class="form-control" name="notes" value="{{ a.notes or '' }}"
+                placeholder="Instructions"></div>
+        <div class="col-md-2"><button class="btn btn-primary w-100">Update</button></div>
+    </form>
+    {% if a.status=='Selected' %}
+    <a class="mt-2" href="{{ url_for('letter', app_id=a.id) }}">Download interview letter</a>
+    {% endif %}
+</div>
+{% else %}
+<p class="text-secondary">No applications yet.</p>
+{% endfor %}
+{% endif %}
+{% endblock %}

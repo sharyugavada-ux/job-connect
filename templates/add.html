@@ -1,0 +1,36 @@
+{% extends "index.html" %}
+{% block title %}{{ 'Edit' if editing else 'Post' }} Job{% endblock %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:800px">
+    <h3 class="mb-3">{{ 'Edit' if editing else 'Publish a' }} Vacancy</h3>
+    <form method="post" class="row g-3">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        {% for field, label, req in [('title','Job title',true), ('company','Company',true),
+        ('location','Location',true), ('category','Category',true), ('salary','Salary',false), ('skills','Skills
+        required',false)] %}
+        <div class="col-md-6">
+            <label class="form-label">{{ label }}</label>
+            <input class="form-control" name="{{ field }}" value="{{ job[field] if job else '' }}" {{ 'required' if req
+                }}>
+        </div>
+        {% endfor %}
+        <div class="col-md-6"><label class="form-label">Job type</label>
+            <select class="form-select" name="job_type">
+                {% for t in job_types %}<option {{ 'selected' if job and job['job_type']==t }}>{{ t }}</option>{% endfor
+                %}
+            </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Job status</label>
+            <select class="form-select" name="status">
+                {% for s in ['Open','Closed'] %}<option {{ 'selected' if job and job['status']==s }}>{{ s }}</option>{%
+                endfor %}
+            </select>
+        </div>
+        <div class="col-12"><label class="form-label">Description</label>
+            <textarea class="form-control" name="description" rows="5"
+                required>{{ job['description'] if job else '' }}</textarea>
+        </div>
+        <div class="col-12"><button class="btn btn-primary">Save Vacancy</button></div>
+    </form>
+</div>
+{% endblock %}

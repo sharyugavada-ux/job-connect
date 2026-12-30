@@ -1,0 +1,20 @@
+{% extends "index.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card p-4">
+            <h3 class="mb-3 text-center"><i class="bi bi-lock text-primary"></i> Login</h3>
+            <form method="post">
+                <input type="hidden" name="csrf" value="{{ csrf }}">
+                <input class="form-control mb-3" type="email" name="email" placeholder="Email" required>
+                <input class="form-control mb-3" type="password" name="password" placeholder="Password" required>
+                <button class="btn btn-primary w-100">Login</button>
+            </form>
+            <p class="small text-secondary mt-3 mb-0">
+                Demo employer: hr@technova.com<br>Demo seeker: asha@mail.com<br>Password: password123
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
